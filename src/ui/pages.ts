@@ -71,9 +71,15 @@ const CONTROLS: [group: string, rows: [string, string, string][]][] = [
   ['Driving', [['Throttle', '↑ / W', 'RT'], ['Brake, reverse', '↓ / S', 'LT'], ['Steer', '← → / A D', 'Left_stick'], ['Handbrake', 'Space', 'A'], ['Gear up, gear down', 'E Q / Shift Z', 'RB LB'], ['Back to the road', 'R', 'Y']]],
   ['View', [['Camera', 'C', 'X'], ['Look back', 'V', 'B'], ['Look around, zoom', 'Mouse drag, Wheel', 'Right_stick'], ['Instruments on, off', 'H', ''], ['Full screen', 'F', '']]],
   ['Stage', [['Pause', 'Esc / P', 'Menu'], ['Restart', 'Enter', 'View']]]];
-export function controlsPage(): HTMLElement {
-  const body = h('div', 'body', h('header', '', h('h2', '', 'Controls'), h('span', 'th', 'Keyboard'), h('span', 'th', 'Gamepad')));
-  for (const [g, rows] of CONTROLS) { const f = h('div', 'group', h('h3', '', g)); for (const [a, k, b] of rows) f.append(h('span', 'name', a), keys(k), b ? pads(b) : h('span')); body.append(f); } return body;
+export function controlsPage(wheel: { heading: HTMLElement; cells: (HTMLElement | null)[] }): HTMLElement {
+  const body = h('div', 'body', h('header', '', h('h2', '', 'Controls'), h('span', 'th', 'Keyboard'), h('span', 'th', 'Gamepad'), wheel.heading));
+  for (const [g, rows] of CONTROLS) {
+    const f = h('div', 'group', h('h3', '', g));
+    rows.forEach(([a, k, b], i) => f.append(h('span', 'name', a), keys(k), b ? pads(b) : h('span'),
+      g === 'Driving' && wheel.cells[i] || keys(k)));
+    body.append(f);
+  }
+  return body;
 }
 
 // ------------------------------------------------------------------ credits

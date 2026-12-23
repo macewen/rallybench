@@ -1,5 +1,6 @@
 /** Keyboard, mouse and gamepads, all at once: whoever does more wins. Keys are read by their place on the keyboard, so W A S D works on every layout. */
 import type { DriveInput } from '../types.ts';
+import { devices, duplicate, usbId } from './g29.ts';
 import { Wheel, calibrated, isWheel } from './wheel.ts';
 import { newInput } from '../physics/driver.ts';
 import { clamp } from './mat.ts';
@@ -57,12 +58,12 @@ export class Input {
   poll(dt: number) {
     const o = this.drive, L = this.look; this.actions.clear(); for (const a of this.queue) this.actions.add(a); this.queue.length = 0; this.analogSteer = this.analogPedals = false;
     let steer = this.enabled ? this.side() : 0, gas = this.enabled && this.has('ArrowUp', 'KeyW') ? 1 : 0, brake = this.enabled && this.has('ArrowDown', 'KeyS') ? 1 : 0, hand = this.enabled && this.has('Space') ? 1 : 0, lx = (this.has('KeyL') ? 1 : 0) - (this.has('KeyJ') ? 1 : 0), ly = (this.has('KeyI') ? 1 : 0) - (this.has('KeyK') ? 1 : 0), back = this.has('KeyV', 'KeyB'); this.fresh.clear();
-    const pads = this.enabled && typeof navigator !== 'undefined' ? navigator.getGamepads?.() ?? [] : [];
+    const pads = this.enabled && typeof navigator !== 'undefined' ? devices() : [];
     const armed = this.wheel.active, wheel = this.focused && this.enabled ? this.wheel.poll(pads) : null;
     if (!this.enabled) this.wheel.reset();
     if (armed && this.enabled && !wheel) this.actions.add('away');
     for (const g of pads) {
-      if (!g || !g.connected || calibrated(g)) continue; const dead = (x: number, z: number) => Math.abs(x) < z ? 0 : (x - Math.sign(x) * z) / (1 - z), b = (i: number) => g.buttons[i]?.value ?? 0, x = dead(g.axes[0] ?? 0, .06), rt = dead(b(7), .03), lt = dead(b(6), .03);
+      if (!g || !g.connected || g.id === usbId || calibrated(g)) continue; const dead = (x: number, z: number) => Math.abs(x) < z ? 0 : (x - Math.sign(x) * z) / (1 - z), b = (i: number) => g.buttons[i]?.value ?? 0, x = dead(g.axes[0] ?? 0, .06), rt = dead(b(7), .03), lt = dead(b(6), .03);
       if (Math.abs(x) > Math.abs(steer)) { steer = clamp(x, -1, 1); this.analogSteer = true; } if (b(14) > .5) steer = -1; if (b(15) > .5) steer = 1; if (rt > gas) { gas = rt; this.analogPedals = true; } if (lt > brake) { brake = lt; this.analogPedals = true; } hand = Math.max(hand, b(0)); const rx = dead(g.axes[2] ?? 0, .15), ry = dead(g.axes[3] ?? 0, .15); if ((rx || ry) && g.mapping === 'standard') { lx = rx; ly = -ry; } if (b(1) > .5 || b(11) > .5) back = true;
       for (const k in PAD) { const i = +k, p = b(i) > .5; if (p && !this.pad[i]) this.actions.add(PAD[i]); this.pad[i] = p; }
     }
@@ -94,6 +95,6 @@ export class Input {
   /** Shake all gamepads: strong = heavy motor, weak = light motor, 0 … 1. */
   rumble(strong: number, weak: number, dt: number) {
     this.rumbleT -= dt; if (this.rumbleT > 0 || typeof navigator === 'undefined' || !navigator.getGamepads || (strong < .02 && weak < .02)) return; this.rumbleT = .05;
-    for (const g of navigator.getGamepads()) { if (g && isWheel(g)) continue; const v = (g as any)?.vibrationActuator; if (v?.playEffect) v.playEffect('dual-rumble', { duration: 90, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) }).catch(() => {}); }
+    for (const g of navigator.getGamepads()) { if (g && (duplicate(g) || isWheel(g))) continue; const v = (g as any)?.vibrationActuator; if (v?.playEffect) v.playEffect('dual-rumble', { duration: 90, strongMagnitude: clamp(strong, 0, 1), weakMagnitude: clamp(weak, 0, 1) }).catch(() => {}); }
   }
 }

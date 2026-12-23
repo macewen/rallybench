@@ -1,11 +1,21 @@
 /** node test/wheel.test.ts — no USB device, browser or motor output. */
 import { loadTrack } from './physics.lib.ts';
 import { Game } from '../src/game/game.ts';
+import { decode, defaults } from '../src/game/g29.ts';
 import { Calibration } from '../src/game/calibration.ts';
 import { Input } from '../src/game/input.ts';
 import { channels, isWheel, readWheel, saveWheel, travel, valid, Wheel, type Profile } from '../src/game/wheel.ts';
 
 function check(ok: boolean, what: string) { if (!ok) throw Error(what); }
+{
+  const packet = new DataView(new ArrayBuffer(12));
+  packet.setUint16(4, 32768, true); packet.setUint8(6, 255); packet.setUint8(7, 255);
+  check(valid(defaults) && decode(packet)!.axes.every(x => x === 0), 'USB neutral');
+  packet.setUint16(4, 65535, true); packet.setUint8(6, 0); packet.setUint32(0, 16 << 4, true);
+  const report = decode(packet)!;
+  check(report.axes.join() === '1,1,0' && report.bits === 16, 'USB right lock, throttle and upshift');
+  check(!decode(new DataView(packet.buffer, 0, 8)), 'ignore short USB report');
+}
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 const axes = [.02, 1, -1], buttons = Array.from({ length: 12 }, () => ({ value: 0, touched: false, pressed: false }));
 const g = { id: 'test rim', index: 0, connected: true, axes, buttons } as unknown as Gamepad;

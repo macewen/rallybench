@@ -38,8 +38,8 @@
 .keys, .pads { display: inline-flex; gap: .05rem; align-items: center; }
 .keys .or { padding: 0 .08rem; font-size: .18rem; color: var(--dim); }
 .pads i { white-space: nowrap; }
-.ui kbd, .pads i { min-width: .34rem; height: .34rem; padding: 0 .09rem; display: inline-flex; align-items: center; justify-content: center; font: 500 .18rem/1 Trollvei, sans-serif; color: var(--bone); border: var(--hair) solid var(--dim); border-radius: .05rem; }
-.ui kbd { border-bottom-width: max(2px, .035rem); }
+.ui kbd, .pads i, .ui .controls .wheel-link { min-width: .34rem; height: .34rem; padding: 0 .09rem; display: inline-flex; align-items: center; justify-content: center; font: 500 .18rem/1 Trollvei, sans-serif; color: var(--bone); border: var(--hair) solid var(--dim); border-radius: .05rem; }
+.ui kbd, .ui .controls .wheel-link { border-bottom-width: max(2px, .035rem); }
 .ui kbd svg { width: .2rem; height: .2rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .pads i { border-radius: .1rem; }
 .pads .round { border-radius: 50%; padding: 0; }
@@ -170,9 +170,9 @@
 .scale .done { stroke-width: 3; transform-origin: 0 0; }
 .scale .pointer { fill: var(--sign); stroke: none; }
 .row.sel .pointer { fill: var(--ink); }
-.controls header { display: grid; grid-template-columns: 3.36rem 3.5rem 1fr; justify-content: start; }
+.controls header { display: grid; grid-template-columns: 3.36rem 3.27rem 1.92rem 1fr; justify-content: start; }
 .controls .th { font-size: .2rem; line-height: .3rem; color: var(--dim); }
-.controls .group { display: grid; grid-template-columns: 3.1rem 3.5rem 1fr; grid-auto-rows: .44rem; align-items: center; padding-left: .26rem; }
+.controls .group { display: grid; grid-template-columns: 3.1rem 3.27rem 1.92rem 1fr; grid-auto-rows: .44rem; align-items: center; padding-left: .26rem; }
 .back .hint:hover { color: var(--bone); }
 /* like the end of a film: who on the left, what on the right */
 .credits dl { display: grid; grid-template-columns: 2.6rem 1fr; column-gap: .4rem; row-gap: .3rem; margin: .16rem 0 .3rem; font-size: .28rem; line-height: 1.36; }
@@ -450,8 +450,8 @@
 .narrow .plate header .help { width: 4rem; }
 .narrow .row { grid-template-columns: 2.4rem 1fr; height: .6rem; padding-left: .16rem; }
 .narrow .nudge { height: .6rem; }
-.narrow .controls header { grid-template-columns: 2.55rem 2.6rem 1fr; }
-.narrow .controls .group { grid-template-columns: 2.45rem 2.6rem 1fr; grid-auto-rows: .54rem; padding-left: .1rem; }
+.narrow .controls header { grid-template-columns: 2.55rem 2.55rem 1.72rem 1fr; }
+.narrow .controls .group { grid-template-columns: 2.45rem 2.55rem 1.72rem 1fr; grid-auto-rows: .54rem; padding-left: .1rem; }
 .narrow .credits dl { grid-template-columns: 1fr; row-gap: .04rem; }
 .narrow .credits dt { text-align: left; }
 .narrow .credits dd { margin-bottom: .26rem; }
@@ -482,31 +482,39 @@
 .ui[data-input=touch] .back { padding: .1rem .3rem .1rem 0; font-size: .32rem; color: var(--bone); text-transform: capitalize; }
 @media (prefers-reduced-motion: reduce) { .still img, .bigmap .head .ring, .page, .fresh .card, .fresh .card .inked, .fresh .stamp, .accepted .form .stamp { animation: none; } }
 
-/* Wheel setup uses real controls so Tab, Enter and the device picker remain native. */
-.page.controls.under { display: none; }
-.ui .wheel-link { color: var(--sign); }
-.ui .wheel-link:focus-visible, .wheel-setup :focus-visible { outline: .025rem solid var(--bone); outline-offset: -.025rem; }
-.wheel-setup select { width: 100%; font: inherit; font-size: .22rem; background: var(--ink); color: var(--bone); border: var(--hair) solid var(--faint); padding: .12rem; }
-.wheel-setup select:disabled { appearance: none; color: var(--dim); }
-.wheel-setup h2 { font-size: .34rem; margin: .32rem 0 .22rem; }
-.wheel-tiles, .wheel-keys { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .12rem; }
-.ui .wheel-setup button { padding: .13rem .21rem; border-radius: .05rem; font-size: .23rem; background: var(--ink); }
-.ui .wheel-setup .wheel-tile { position: relative; display: grid; justify-items: center; gap: .1rem; padding: .18rem; color: var(--dim); border: var(--hair) solid transparent; overflow: hidden; }
-.wheel-tile svg { height: 1.65rem; width: 100%; }
-.wheel-tile .moving { transform-origin: center; }
-.wheel-tile b { font-variant-numeric: tabular-nums; }
-.wheel-tile::after { content: ''; position: absolute; bottom: 0; left: 0; height: .06rem; width: var(--travel); background: var(--sign); }
-.ui .wheel-tile.mapped { color: var(--bone); }
-.ui .wheel-tile.mapped::before { content: '✓'; color: var(--green); position: absolute; right: .12rem; top: .12rem; }
-.ui .wheel-tile.learning { color: var(--sign); border-color: var(--sign); background: #342c18; }
-.ui .wheel-tile:enabled:hover { border-color: var(--sign); }
-.wheel-note { color: var(--dim); font-size: .21rem; margin: .18rem 0 .22rem; }
-.wheel-setup summary { cursor: pointer; font-size: .23rem; }
-.wheel-keys { margin-top: .13rem; }
-.wheel-keys b { float: right; color: var(--sign); }
-.wheel-actions { margin-top: .26rem; display: flex; gap: .12rem; }
-.ui .wheel-setup .wheel-next { background: var(--sign); color: var(--ink); min-width: 1.6rem; text-align: center; font-weight: 700; }
-.ui .wheel-setup .wheel-next:disabled { opacity: .38; }
-.ui .wheel-setup button:disabled { cursor: default; }
-.ui .wheel-setup button:not(.wheel-tile):enabled:hover, .ui .wheel-keys .lit { background: var(--bone); color: var(--ink); }
-.ui .wheel-keys .lit b, .ui .wheel-keys button:hover b { color: inherit; }
+
+/* Wheel inputs share the driving rows with keyboard and gamepad. */
+.page.plate.controls { width: min(12.6rem, 100% - 1.8rem); }
+.narrow .page.plate.controls { width: auto; }
+.narrow .controls .body { zoom: .66; }
+.wheel-heading { display: flex; align-items: center; gap: .13rem; height: .3rem; }
+.wheel-link svg { display: block; width: .58rem; height: .23rem; }
+.wheel-link:not(.connected) .joined, .wheel-link.connected .cords { display: none; }
+.ui .controls .wheel-link:enabled:hover { border-color: var(--sign); }
+.ui .controls .wheel-link.connected { color: var(--green); }
+.wheel-link.connected .plug { transform: translateX(8px); }
+.wheel-link.connected .socket { transform: translateX(-8px); }
+.wheel-link.connected .plug path + path { display: none; }
+.ui .controls :is(.wheel-bind, .wheel-mode) { font-size: .19rem; line-height: .26rem; padding: .01rem .09rem; border: var(--hair) solid var(--dim); border-radius: .05rem; }
+.ui .controls button:disabled { cursor: default; }
+.ui .controls .wheel-mini, .wheel-gears { display: flex; align-items: center; gap: .1rem; font-size: .2rem; font-variant-numeric: tabular-nums; }
+.ui .controls .wheel-bind { justify-self: start; display: flex; gap: .04rem; }
+.wheel-bind span { color: var(--dim); font-size: .16rem; }
+.wheel-mini svg { width: .39rem; height: .39rem; }
+.wheel-mini .moving { transform-origin: center; }
+.wheel-mini b { font-weight: normal; }
+.wheel-mini:not([data-control=steer]) b { min-width: .56rem; }
+.ui .controls .wheel-mini:not(.mapped, .learning) b { visibility: hidden; }
+.ui .controls .engaged, .ui .controls .learning:not(.engaged), .ui .controls button:enabled:hover { color: var(--sign); }
+.ui .controls .wheel-bind:disabled { color: var(--faint); }
+.wheel-heading select { max-width: .85rem; background: var(--ink); color: var(--bone); font: inherit; font-size: .18rem; }
+.ui .controls .wheel-bind:not(.bound):not(.engaged) { color: var(--dim); border-style: dashed; }
+.ui .controls .wheel-gears { gap: .07rem; font-size: .18rem; }
+.ui .controls .wheel-mode { padding-inline: .06rem; font-size: .17rem; }
+.ui .controls :focus-visible { outline: .025rem solid var(--bone); }
+
+.ui .controls [data-control=gas].engaged { color: #70efa7; }
+.ui .controls [data-control=brake].engaged { color: #ff796c; }
+.wheel-mini.engaged rect { fill: currentColor; }
+.wheel-mini.engaged rect + path { stroke: var(--ink); }
+.wheel-mini.engaged:not([data-control=steer])::after { content: ''; width: .84rem; height: .065rem; border-radius: .03rem; background: linear-gradient(to right, currentColor var(--pressure), var(--faint) var(--pressure)); }

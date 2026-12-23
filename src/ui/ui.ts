@@ -22,8 +22,9 @@ import { addEntry, type Entry } from './results';
 import { cut } from '../net/rules';
 import { Online } from '../net/online';
 import { Scores, server, type Table } from '../net/scores';
+import { duplicate } from '../game/g29';
 import { isWheel } from '../game/wheel';
-import { wheelPage } from './wheel';
+import { wheelColumn } from './wheel';
 import { saveSettings } from './settings';
 import { TimesPage, standing } from './times';
 import { List, SettingsRows, hint, type Nav } from './widgets';
@@ -32,7 +33,7 @@ export interface UIEvents { start(): void; restart(): void; resume(): void; menu
 /** test: nobody plays. The entry form stays away, no time is kept. Missing = the browser decides: one without a window or steered by a program belongs to a test. */
 export interface UIOptions { test?: boolean; /** table of the world, only for tests of the interface */ table?: Table }
 /** pad = the button of a gamepad, not a key */
-interface Page { update?(): void; name: string; el: HTMLElement; nav(n: Nav, pad?: boolean): boolean; open(): void }
+interface Page { capturing?(): boolean; update?(): void; name: string; el: HTMLElement; nav(n: Nav, pad?: boolean): boolean; open(): void }
 
 const KEYS: Record<string, Nav> = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'back', Backspace: 'back' };
 /** On the entry form all other keys write. */
@@ -106,7 +107,7 @@ export class UI {
     const list: List = new List([
       { label: 'Start stage', note: this.way, run: () => { if (this.test || this.driver.entered) this.on.start(); else this.open(this.entryPage(true)); } },
       { label: 'Best times', note: s.best ? clock(s.best, 2, true) : '', run: () => this.open(this.timesPage()) }, { label: 'Driver', note: ' ', run: () => this.open(this.entryPage(!this.test && !this.driver.entered)) },
-      { label: 'Settings', run: () => this.open(this.settingsPage()) }, { label: 'Controls', run: () => this.open(this.plain('controls plate', controlsPage())) }, { label: 'Credits', run: () => this.open(this.plain('credits plate', creditsPage())) }, { label: 'Full screen', run: () => this.on.fullscreen() }]);
+      { label: 'Settings', run: () => this.open(this.settingsPage()) }, { label: 'Controls', run: () => this.open(this.controls()) }, { label: 'Credits', run: () => this.open(this.plain('credits plate', creditsPage())) }, { label: 'Full screen', run: () => this.on.fullscreen() }]);
     const page = this.side('menu', h('header', '', h('h1', '', 'Trollvei 84'), h('p', '', 'Special stage 7, wet tarmac'), h('p', 'touch', 'Driving needs a keyboard or a gamepad.'), this.crowd), list, () => {}, [this.gpu ? slowGpuNote(this.gpu) : null], this.made), open = page.open;
     page.open = () => { list.note(2, this.driver.entered ? this.driver.name : ''); open(); }; return page;
   }
@@ -119,7 +120,7 @@ export class UI {
     return new EntryForm(this.driver, first, [['Car', 'VARG R4'], ['Stage', this.way || 'SS7'], ['Road', 'Wet tarmac']], { save: name => { this.driver = { ...this.driver, name, entered: true }; if (!this.test) saveDriver(this.driver); }, go: () => { if (first) this.on.start(); else this.close(); }, back: () => this.close() }, this.el.dataset.input !== 'touch', this.scores.any ? () => this.scores.remove(this.driver.id) : undefined);
   }
   private pausePage(s: HudState): Page {
-    const list = new List([{ label: 'Continue', run: () => this.on.resume() }, { label: 'Restart stage', run: () => this.on.restart() }, { label: 'Settings', run: () => this.open(this.settingsPage()) }, { label: 'Controls', run: () => this.open(this.plain('controls plate', controlsPage())) }, { label: 'Leave stage', run: () => this.on.menu() }]);
+    const list = new List([{ label: 'Continue', run: () => this.on.resume() }, { label: 'Restart stage', run: () => this.on.restart() }, { label: 'Settings', run: () => this.open(this.settingsPage()) }, { label: 'Controls', run: () => this.open(this.controls()) }, { label: 'Leave stage', run: () => this.on.menu() }]);
     return this.side('pause', h('header', '', h('h1', '', 'Paused'), h('p', '', `${clock(s.time, 1, true)}, ${distance(s.toGo, this.s.units)} to go`), this.crowd), list, () => this.on.resume(), [this.gpu ? slowGpuNote(this.gpu) : null]);
   }
   /** The run goes to the table of the world while the instruments still stand, so that the place is there with the time card. Runs of the computer and of tests stay here. */
@@ -143,13 +144,15 @@ export class UI {
     const help = h('p', 'help'), rows = new SettingsRows(this.s, s => this.change(s), r => { help.textContent = r.help; });
     return { name: 'settings', el: h('section', 'page plate settings', h('div', 'body', h('header', '', h('h2', '', 'Settings'), help), rows.el), h('footer', 'hints', hint('↑ ↓', 'choose', 'Stick'), hint('← →', 'change', 'Stick'), this.backHint())), open: () => rows.select(rows.index), nav: n => n === 'back' ? (this.close(), true) : rows.nav(n) };
   }
+  private controls(): Page {
+    const wheel = wheelColumn(() => this.s.gearbox, () =>
+      this.change({ ...this.s, gearbox: this.s.gearbox === 'auto' ? 'manual' : 'auto' }));
+    const page = this.plain('controls plate', controlsPage(wheel));
+    page.update = wheel.update; page.capturing = wheel.capturing; wheel.update();
+    return page;
+  }
   private plain(cls: string, body: HTMLElement): Page {
     const footer = h('footer', 'hints', this.backHint());
-    if (cls === 'controls plate') {
-      const wheel = h('button', 'wheel-link', hint('W', 'Set up steering wheel'));
-      wheel.onclick = () => this.open(wheelPage(() => this.close()));
-      footer.append(wheel);
-    }
     const el = h('section', 'page ' + cls, body, footer); el.tabIndex = -1; return { name: cls.split(' ')[0], el, open: () => el.focus({ preventScroll: true }), nav: n => { if (n === 'back' || n === 'ok') this.close(); return true; } };
   }
   private backHint() { const e = h('button', 'back', hint('Esc', 'back', 'B')); e.type = 'button'; e.tabIndex = -1; e.addEventListener('click', () => this.close()); return e; }
@@ -160,13 +163,12 @@ export class UI {
   private plugged = () => this.device(true);
   private keydown = (e: KeyboardEvent) => {
     this.device(false); this.hud.touch(); const top = this.pages.at(-1); if (top instanceof EntryForm) return this.write(top, e); const n = KEYS[e.code], own = this.mine.has(e.code), stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
-    if (top?.name === 'wheel') {
-      if (e.code === 'Escape') { stop(); if (!e.repeat) this.close(); }
-      else if (e.repeat && (e.key === 'Enter' || e.code === 'Space')) stop();
-      return;
-    }
-    if (top?.name === 'controls' && e.code === 'KeyW' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
-      stop(); this.open(wheelPage(() => this.close())); return;
+    if (top?.name === 'controls') {
+      if (e.target instanceof HTMLSelectElement) return;
+      if (n === 'ok' && e.target instanceof HTMLButtonElement) { if (e.repeat) stop(); return; }
+      if (e.code === 'KeyW' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        stop(); top.el.querySelector<HTMLButtonElement>('.wheel-link')?.click(); return;
+      }
     }
     if (e.repeat && own && !top) return stop();                                                         // the key that closed a page is still down
     if (e.metaKey || e.altKey || (e.ctrlKey && top)) return;
@@ -185,12 +187,13 @@ export class UI {
   private pointer = () => { this.moved = performance.now(); this.hud.touch(); };
 
   private buttons(): Set<Nav> {
-    const down = new Set<Nav>(); for (const g of navigator.getGamepads?.() ?? []) { if (!g) continue; for (const i in PAD) if (g.buttons[+i]?.pressed) down.add(PAD[i]); if (isWheel(g)) continue; const x = g.axes[0] ?? 0, y = g.axes[1] ?? 0; if (Math.abs(y) > .6 && Math.abs(y) > Math.abs(x)) down.add(y < 0 ? 'up' : 'down'); else if (Math.abs(x) > .6) down.add(x < 0 ? 'left' : 'right'); } return down;
+    const down = new Set<Nav>(); for (const g of navigator.getGamepads?.() ?? []) { if (!g || duplicate(g) || (this.pages.at(-1)?.name === 'controls' && isWheel(g))) continue; for (const i in PAD) if (g.buttons[+i]?.pressed) down.add(PAD[i]); if (isWheel(g)) continue; const x = g.axes[0] ?? 0, y = g.axes[1] ?? 0; if (Math.abs(y) > .6 && Math.abs(y) > Math.abs(x)) down.add(y < 0 ? 'up' : 'down'); else if (Math.abs(x) > .6) down.add(x < 0 ? 'left' : 'right'); } return down;
   }
   /** Gamepad: buttons and left stick, directions repeat. */
   private pad() {
     const page = this.pages.at(-1);
-    if (page?.update) { page.update(); return; }
+    page?.update?.();
+    if (page?.capturing?.()) { this.held = this.buttons(); return; }
     const now = performance.now(), down = this.buttons(), before = this.held; this.held = down; if (down.size) this.device(true);
     for (const n of down) { const first = !before.has(n); if (first || (now > this.repeatAt && n !== 'ok' && n !== 'back')) { this.repeatAt = now + (first ? 400 : 110); if (now > this.guard) this.pages.at(-1)?.nav(n, true); return; } }
   }
