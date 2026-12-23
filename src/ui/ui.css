@@ -476,3 +476,23 @@
 .ui[data-input=touch] :is(.hints > .hint, .back .keys, .startkeys) { display: none; }
 .ui[data-input=touch] .back { padding: .1rem .3rem .1rem 0; font-size: .32rem; color: var(--bone); text-transform: capitalize; }
 @media (prefers-reduced-motion: reduce) { .still img, .bigmap .head .ring, .page, .fresh .card, .fresh .card .inked, .fresh .stamp, .accepted .form .stamp { animation: none; } }
+
+/* Wheel setup uses real controls so Tab, Enter and the device picker remain native. */
+.page.controls.under { display: none; }
+.ui .wheel-link { color: var(--sign); }
+.ui .wheel-link:focus-visible, .wheel-setup :focus-visible { outline: .025rem solid var(--bone); outline-offset: -.025rem; }
+.wheel-setup select { width: 100%; font: inherit; font-size: .23rem; background: var(--ink); color: var(--bone); border: var(--hair) solid var(--faint); padding: .12rem; }
+.wheel-setup small { display: block; color: var(--dim); margin-top: .28rem; }
+.wheel-setup h2 { font-size: .32rem; min-height: .96rem; margin-top: .06rem; }
+.wheel-bars > div { display: grid; grid-template-columns: 1.45rem auto 1.1rem; align-items: center; height: .5rem; font-size: .24rem; }
+.wheel-bars span { height: .1rem; background: var(--faint); position: relative; }
+.wheel-bars i { background: var(--sign); height: 100%; position: absolute; }
+.wheel-bars div:first-child span::after { content: ''; position: absolute; left: 50%; top: -.04rem; height: .18rem; border-left: var(--hair) solid var(--bone); }
+.wheel-bars b { text-align: right; }
+.wheel-keys, .wheel-message { font-size: .22rem; }
+.wheel-keys { color: var(--sign); height: .55rem; line-height: .55rem; white-space: pre; overflow: hidden; font-variant-numeric: tabular-nums; }
+.wheel-message { min-height: .74rem; }
+.wheel-actions { display: flex; gap: .12rem; flex-wrap: wrap; }
+.ui .wheel-setup button { font-size: .23rem; background: var(--ink); padding: .12rem .2rem; border-radius: .04rem; }
+.ui .wheel-setup button:hover, .ui .wheel-setup .wheel-next { background: var(--sign); color: var(--ink); }
+.wheel-setup :disabled { opacity: .55; }

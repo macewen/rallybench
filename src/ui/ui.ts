@@ -21,6 +21,8 @@ import { card, controlsPage, creditsPage, fatalPage, loadPage, madeBy, slowGpuNo
 import { addEntry, type Entry } from './results';
 import { cut } from '../net/rules';
 import { Scores, server, type Table } from '../net/scores';
+import { isWheel } from '../game/wheel';
+import { wheelPage } from './wheel';
 import { saveSettings } from './settings';
 import { TimesPage, standing } from './times';
 import { List, SettingsRows, hint, type Nav } from './widgets';
@@ -29,7 +31,7 @@ export interface UIEvents { start(): void; restart(): void; resume(): void; menu
 /** test: nobody plays. The entry form stays away, no time is kept. Missing = the browser decides: one without a window or steered by a program belongs to a test. */
 export interface UIOptions { test?: boolean; /** table of the world, only for tests of the interface */ table?: Table }
 /** pad = the button of a gamepad, not a key */
-interface Page { name: string; el: HTMLElement; nav(n: Nav, pad?: boolean): boolean; open(): void }
+interface Page { update?(): void; name: string; el: HTMLElement; nav(n: Nav, pad?: boolean): boolean; open(): void }
 
 const KEYS: Record<string, Nav> = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'back', Backspace: 'back' };
 /** On the entry form all other keys write. */
@@ -139,7 +141,13 @@ export class UI {
     return { name: 'settings', el: h('section', 'page plate settings', h('div', 'body', h('header', '', h('h2', '', 'Settings'), help), rows.el), h('footer', 'hints', hint('↑ ↓', 'choose', 'Stick'), hint('← →', 'change', 'Stick'), this.backHint())), open: () => rows.select(rows.index), nav: n => n === 'back' ? (this.close(), true) : rows.nav(n) };
   }
   private plain(cls: string, body: HTMLElement): Page {
-    const el = h('section', 'page ' + cls, body, h('footer', 'hints', this.backHint())); el.tabIndex = -1; return { name: cls.split(' ')[0], el, open: () => el.focus({ preventScroll: true }), nav: n => { if (n === 'back' || n === 'ok') this.close(); return true; } };
+    const footer = h('footer', 'hints', this.backHint());
+    if (cls === 'controls plate') {
+      const wheel = h('button', 'wheel-link', hint('W', 'Set up steering wheel'));
+      wheel.onclick = () => this.open(wheelPage(() => this.close()));
+      footer.append(wheel);
+    }
+    const el = h('section', 'page ' + cls, body, footer); el.tabIndex = -1; return { name: cls.split(' ')[0], el, open: () => el.focus({ preventScroll: true }), nav: n => { if (n === 'back' || n === 'ok') this.close(); return true; } };
   }
   private backHint() { const e = h('button', 'back', hint('Esc', 'back', 'B')); e.type = 'button'; e.tabIndex = -1; e.addEventListener('click', () => this.close()); return e; }
 
@@ -149,6 +157,14 @@ export class UI {
   private plugged = () => this.device(true);
   private keydown = (e: KeyboardEvent) => {
     this.device(false); this.hud.touch(); const top = this.pages.at(-1); if (top instanceof EntryForm) return this.write(top, e); const n = KEYS[e.code], own = this.mine.has(e.code), stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (top?.name === 'wheel') {
+      if (e.code === 'Escape') { stop(); if (!e.repeat) this.close(); }
+      else if (e.repeat && (e.key === 'Enter' || e.code === 'Space')) stop();
+      return;
+    }
+    if (top?.name === 'controls' && e.code === 'KeyW' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      stop(); this.open(wheelPage(() => this.close())); return;
+    }
     if (e.repeat && own && !top) return stop();                                                         // the key that closed a page is still down
     if (e.metaKey || e.altKey || (e.ctrlKey && top)) return;
     if (!e.repeat && this.isReady && !this.dead) { if (e.code === 'KeyF') { stop(); this.mine.add(e.code); this.on.fullscreen(); return; } if (e.code === 'KeyH' && this.pages.length < 2) { stop(); this.mine.add(e.code); this.change({ ...this.s, hud: !this.s.hud }); return; } }
@@ -166,10 +182,12 @@ export class UI {
   private pointer = () => { this.moved = performance.now(); this.hud.touch(); };
 
   private buttons(): Set<Nav> {
-    const down = new Set<Nav>(); for (const g of navigator.getGamepads?.() ?? []) { if (!g) continue; for (const i in PAD) if (g.buttons[+i]?.pressed) down.add(PAD[i]); const x = g.axes[0] ?? 0, y = g.axes[1] ?? 0; if (Math.abs(y) > .6 && Math.abs(y) > Math.abs(x)) down.add(y < 0 ? 'up' : 'down'); else if (Math.abs(x) > .6) down.add(x < 0 ? 'left' : 'right'); } return down;
+    const down = new Set<Nav>(); for (const g of navigator.getGamepads?.() ?? []) { if (!g || isWheel(g)) continue; for (const i in PAD) if (g.buttons[+i]?.pressed) down.add(PAD[i]); const x = g.axes[0] ?? 0, y = g.axes[1] ?? 0; if (Math.abs(y) > .6 && Math.abs(y) > Math.abs(x)) down.add(y < 0 ? 'up' : 'down'); else if (Math.abs(x) > .6) down.add(x < 0 ? 'left' : 'right'); } return down;
   }
   /** Gamepad: buttons and left stick, directions repeat. */
   private pad() {
+    const page = this.pages.at(-1);
+    if (page?.update) { page.update(); return; }
     const now = performance.now(), down = this.buttons(), before = this.held; this.held = down; if (down.size) this.device(true);
     for (const n of down) { const first = !before.has(n); if (first || (now > this.repeatAt && n !== 'ok' && n !== 'back')) { this.repeatAt = now + (first ? 400 : 110); if (now > this.guard) this.pages.at(-1)?.nav(n, true); return; } }
   }

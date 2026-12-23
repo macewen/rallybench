@@ -71,6 +71,14 @@ A laptop with two graphics units may give the browser the slow one. If the pictu
 
 *Three hints.* Brake before the corner, not in it. For the hairpin: brake, turn in, one short pull at the handbrake, throttle. The dark water beside the line is deeper than it looks.
 
+### Steering wheel
+
+From the main menu or pause screen, open **Controls → Set up steering wheel** (or press W on the Controls page). Press a wheel button to make it visible to the browser. Pick the device, then follow the prompts. Hold each position and press Enter or click Capture. Use the steering range you want to drive with. The paddles and handbrake are optional. Switch Gearbox to Manual for paddle shifts.
+
+Check the live bars before saving. Center the wheel and release the pedals before starting or resuming. Disconnecting an active wheel pauses the stage. Calibration stays in this browser until you replace it or choose Forget wheel.
+
+The browser needs to expose steering and pedals on one Gamepad device. Separate pedal axes, opposite halves of a shared axis and analog buttons are supported. A shared axis cannot report braking and throttle together. There is no motor or force feedback output to the wheel.
+
 ## How it works
 
 **A picture in two layers.** In a cockpit the world rushes past while the cabin stands still, and no single anti-aliasing or motion blur can do both. So the world behind the windows gets its own, smaller picture with its own history and shutter; cabin, driver and bonnet come over it in full size. Then lens, halation, film curve and grain, all with the numbers of the film's grade. → [ARCHITECTURE](docs/ARCHITECTURE.md)
