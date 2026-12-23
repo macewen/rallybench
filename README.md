@@ -73,9 +73,15 @@ A laptop with two graphics units may give the browser the slow one. If the pictu
 
 ### Steering wheel
 
-From the main menu or pause screen, open **Controls → Set up steering wheel** (or press W on the Controls page). Press a wheel button to make it visible to the browser. Pick the device, then follow the prompts. Hold each position and press Enter or click Capture. Use the steering range you want to drive with. The paddles and handbrake are optional. Switch Gearbox to Manual for paddle shifts.
+From the menu or pause screen, open **Controls → Set up steering wheel** (or press W on the Controls page). Press a wheel button to wake it up. If you have several devices, choose your wheel.
 
-Check the live bars before saving. Center the wheel and release the pedals before starting or resuming. Disconnecting an active wheel pauses the stage. Calibration stays in this browser until you replace it or choose Forget wheel.
+1. Center the wheel, press and release both pedals, then select **Start**.
+2. Turn fully left, fully right and back to center. Press and release the throttle, then the brake.
+3. Check that the icons follow your movements. Release the controls and select **Save**.
+
+Click one icon to redo its range. For optional button assignments, expand **Paddles & handbrake**, select an action and press the button. Press the same button again when assigning to clear it. Select Manual in Settings for paddle shifts.
+
+Calibration stays in this browser. Disconnecting an active wheel pauses the stage. Center the wheel and release the pedals before driving again.
 
 The browser needs to expose steering and pedals on one Gamepad device. Separate pedal axes, opposite halves of a shared axis and analog buttons are supported. A shared axis cannot report braking and throttle together. There is no motor or force feedback output to the wheel.
 

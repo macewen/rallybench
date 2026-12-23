@@ -486,18 +486,27 @@
 .page.controls.under { display: none; }
 .ui .wheel-link { color: var(--sign); }
 .ui .wheel-link:focus-visible, .wheel-setup :focus-visible { outline: .025rem solid var(--bone); outline-offset: -.025rem; }
-.wheel-setup select { width: 100%; font: inherit; font-size: .23rem; background: var(--ink); color: var(--bone); border: var(--hair) solid var(--faint); padding: .12rem; }
-.wheel-setup small { display: block; color: var(--dim); margin-top: .28rem; }
-.wheel-setup h2 { font-size: .32rem; min-height: .96rem; margin-top: .06rem; }
-.wheel-bars > div { display: grid; grid-template-columns: 1.45rem auto 1.1rem; align-items: center; height: .5rem; font-size: .24rem; }
-.wheel-bars span { height: .1rem; background: var(--faint); position: relative; }
-.wheel-bars i { background: var(--sign); height: 100%; position: absolute; }
-.wheel-bars div:first-child span::after { content: ''; position: absolute; left: 50%; top: -.04rem; height: .18rem; border-left: var(--hair) solid var(--bone); }
-.wheel-bars b { text-align: right; }
-.wheel-keys, .wheel-message { font-size: .22rem; }
-.wheel-keys { color: var(--sign); height: .55rem; line-height: .55rem; white-space: pre; overflow: hidden; font-variant-numeric: tabular-nums; }
-.wheel-message { min-height: .74rem; }
-.wheel-actions { display: flex; gap: .12rem; flex-wrap: wrap; }
-.ui .wheel-setup button { font-size: .23rem; background: var(--ink); padding: .12rem .2rem; border-radius: .04rem; }
-.ui .wheel-setup button:hover, .ui .wheel-setup .wheel-next { background: var(--sign); color: var(--ink); }
-.wheel-setup :disabled { opacity: .55; }
+.wheel-setup select { width: 100%; font: inherit; font-size: .22rem; background: var(--ink); color: var(--bone); border: var(--hair) solid var(--faint); padding: .12rem; }
+.wheel-setup select:disabled { appearance: none; color: var(--dim); }
+.wheel-setup h2 { font-size: .34rem; margin: .32rem 0 .22rem; }
+.wheel-tiles, .wheel-keys { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: .12rem; }
+.ui .wheel-setup button { padding: .13rem .21rem; border-radius: .05rem; font-size: .23rem; background: var(--ink); }
+.ui .wheel-setup .wheel-tile { position: relative; display: grid; justify-items: center; gap: .1rem; padding: .18rem; color: var(--dim); border: var(--hair) solid transparent; overflow: hidden; }
+.wheel-tile svg { height: 1.65rem; width: 100%; }
+.wheel-tile .moving { transform-origin: center; }
+.wheel-tile b { font-variant-numeric: tabular-nums; }
+.wheel-tile::after { content: ''; position: absolute; bottom: 0; left: 0; height: .06rem; width: var(--travel); background: var(--sign); }
+.ui .wheel-tile.mapped { color: var(--bone); }
+.ui .wheel-tile.mapped::before { content: '✓'; color: var(--green); position: absolute; right: .12rem; top: .12rem; }
+.ui .wheel-tile.learning { color: var(--sign); border-color: var(--sign); background: #342c18; }
+.ui .wheel-tile:enabled:hover { border-color: var(--sign); }
+.wheel-note { color: var(--dim); font-size: .21rem; margin: .18rem 0 .22rem; }
+.wheel-setup summary { cursor: pointer; font-size: .23rem; }
+.wheel-keys { margin-top: .13rem; }
+.wheel-keys b { float: right; color: var(--sign); }
+.wheel-actions { margin-top: .26rem; display: flex; gap: .12rem; }
+.ui .wheel-setup .wheel-next { background: var(--sign); color: var(--ink); min-width: 1.6rem; text-align: center; font-weight: 700; }
+.ui .wheel-setup .wheel-next:disabled { opacity: .38; }
+.ui .wheel-setup button:disabled { cursor: default; }
+.ui .wheel-setup button:not(.wheel-tile):enabled:hover, .ui .wheel-keys .lit { background: var(--bone); color: var(--ink); }
+.ui .wheel-keys .lit b, .ui .wheel-keys button:hover b { color: inherit; }

@@ -1,6 +1,7 @@
 /** node test/wheel.test.ts — no USB device, browser or motor output. */
 import { loadTrack } from './physics.lib.ts';
 import { Game } from '../src/game/game.ts';
+import { Calibration } from '../src/game/calibration.ts';
 import { Input } from '../src/game/input.ts';
 import { channels, isWheel, readWheel, saveWheel, travel, valid, Wheel, type Profile } from '../src/game/wheel.ts';
 
@@ -8,6 +9,30 @@ function check(ok: boolean, what: string) { if (!ok) throw Error(what); }
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 const axes = [.02, 1, -1], buttons = Array.from({ length: 12 }, () => ({ value: 0, touched: false, pressed: false }));
 const g = { id: 'test rim', index: 0, connected: true, axes, buttons } as unknown as Gamepad;
+// Follow a complete sweep without clicking between directions or pedals.
+{
+  const learn = new Calibration(g);
+  const move = (x: number, throttle = 1, brake = -1) => learn.sample({ ...g, axes: [x, throttle, brake] });
+  move(.03); check(!learn.draft.left, 'center noise');
+  move(.4); move(.95); move(.02); move(-.8); move(-.6);
+  check(learn.active === 'steer' && !learn.result, 'wait for steering to center');
+  move(.02); move(.02, .5); move(.02, -1); move(.02, .6);
+  check(learn.active === 'gas', 'wait for pedal release');
+  move(.02); move(.02, -1); move(.02);
+  check(!!learn.error && !learn.result, 'same pedal twice');
+  move(.02, 1, .95); move(.02);
+  const saved = learn.result!;
+  check(valid(saved) && saved.left.end === .95 && saved.right.end === -.8 && saved.gas.end === -1, 'learn full range');
+  const redo = new Calibration(g, saved, 'brake');
+  redo.sample({ ...g, axes: [.02, 1, .5] }); redo.sample(g);
+  check(redo.result?.brake.end === .5 && redo.result.gas === saved.gas && saved.brake.end === .95, 'redo only the brake');
+  const pad = (x: number) => ({ ...g, axes: [.02, x, 0] });
+  const combined = new Calibration(pad(0), saved, 'gas');
+  combined.sample(pad(-1)); combined.sample(pad(0));
+  const other = new Calibration(pad(.01), combined.result!, 'brake');
+  other.sample(pad(1)); other.sample(pad(.01));
+  check(other.result?.brake.rest === 0 && other.result.brake.channel === 1, 'combined pedal axis with neutral drift');
+}
 const rest = channels(g);
 const p: Profile = {
   id: g.id, axes: axes.length, buttons: buttons.length,
